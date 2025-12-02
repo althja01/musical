@@ -1,0 +1,130 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<h1 class="title">Edit General Info</h1>
+
+<div class="box">
+
+  <form action="{{ url_for('edit.show_edit_general', show_id=show.id) }}"
+        method="POST" enctype="multipart/form-data">
+
+    <!-- TITLE -->
+    <div class="field">
+      <label class="label">Title</label>
+      <div class="control">
+        <input class="input" type="text" name="title" value="{{ show.title }}" required>
+      </div>
+    </div>
+
+    <!-- SUBTITLE -->
+    <div class="field">
+      <label class="label">Subtitle</label>
+      <div class="control">
+        <input class="input" type="text" name="subtitle" value="{{ show.subtitle }}">
+      </div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="field">
+      <label class="label">Location</label>
+      <div class="control">
+        <input class="input" type="text" name="location" value="{{ show.location }}">
+      </div>
+    </div>
+
+    <!-- PRICE -->
+    <div class="field">
+      <label class="label">Ticket Price</label>
+      <div class="control">
+        <input class="input" type="number" step="0.01" name="price" value="{{ show.price }}">
+      </div>
+    </div>
+
+    <!-- COPYRIGHT -->
+    <div class="field mt-5">
+    <label class="label">Copyright</label>
+    <div class="control">
+        <input class="input" type="text" name="copyright" value="{{ show.copyright }}">
+    </div>
+    </div>
+
+    <!-- THANKS / ACKNOWLEDGEMENTS -->
+    <div class="field mt-5">
+    <label class="label">Thanks / Acknowledgements</label>
+    <div class="control">
+        <textarea class="textarea" name="thanks"> {{ show.thanks | replace('\n', '<br>') | safe }}</textarea>
+    </div>
+    </div>
+
+    <!-- DIRECTOR NOTES -->
+    <div class="field">
+      <label class="label">Director's Notes</label>
+      <div class="control">
+        <textarea class="textarea" name="notes">{{ show.notes }}</textarea>
+      </div>
+    </div>
+
+    <!-- COVER IMAGE -->
+    <div class="field">
+      <label class="label">Cover Image</label>
+
+      {% if show.cover_img %}
+      <figure class="image is-128x128 mb-5">
+        <img src="{{ url_for('static', filename=show.cover_img) }}">
+      </figure>
+      {% endif %}
+
+      <div class="control">
+        <input class="input mt-5" type="file" name="cover_img">
+      </div>
+    </div>
+
+    <!-- SAVE -->
+    <div class="field mt-5 is-flex is-justify-content-space-between">
+      <button class="button is-primary">Save Changes</button>
+      <a class="button is-light" href="{{ url_for('view.show_detail', slug=show.slug) }}">Cancel</a>
+    </div>
+
+  </form>
+
+</div>
+
+<hr class="my-6">
+
+<!-- PERFORMANCE DATES -->
+<h2 class="title is-4">Performance Dates</h2>
+
+<div class="box">
+
+  <!-- Existing Dates -->
+  {% if performance_dates %}
+    {% for d in performance_dates %}
+      <div class="box mb-3 p-3 is-flex is-justify-content-space-between is-align-items-center">
+
+        <div>{{ d.date.strftime("%b %d, %Y") }}</div>
+
+        <form method="POST" action="{{ url_for('edit.delete_performance_date', date_id=d.id) }}">
+          <button class="button is-danger is-small">Delete</button>
+        </form>
+
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="has-text-grey">No dates added yet.</p>
+  {% endif %}
+
+  <!-- Add New Date -->
+  <form method="POST" action="{{ url_for('edit.add_performance_date', show_id=show.id) }}" class="mt-4">
+    <div class="field has-addons">
+      <div class="control is-expanded">
+        <input class="input" type="date" name="date" required>
+      </div>
+      <div class="control">
+        <button class="button is-info">Add Date</button>
+      </div>
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}

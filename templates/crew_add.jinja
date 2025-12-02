@@ -1,0 +1,67 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<h1 class="title">Add Crew to {{ show.title }}</h1>
+
+<!-- Add Crew Form -->
+<form method="POST">
+  <div class="field">
+    <label class="label">Select Student</label>
+    <div class="control">
+      <div class="select is-fullwidth">
+        <select name="student_id" required>
+          <option value="" disabled selected>Choose a student</option>
+          {% for st in students %}
+          <option value="{{ st.id }}">{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label">Position</label>
+    <div class="control">
+      <input class="input" type="text" name="position" placeholder="Stage Manager, Lights, etc." required>
+    </div>
+  </div>
+
+  <div class="field mt-3">
+    <div class="control">
+      <button class="button is-primary" type="submit">Add Crew Member</button>
+    </div>
+  </div>
+</form>
+
+<hr>
+
+<!-- Existing Crew Members -->
+<h2 class="title is-4">Existing Crew</h2>
+{% if crew_members %}
+<table class="table is-fullwidth">
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Position</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in crew_members %}
+    <tr>
+      <td>{{ c.student.name if c.student else c.name }}</td>
+      <td>{{ c.position or '-' }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('edit.crew_delete', crew_id=c.id) }}" style="display:inline;">
+          <button class="button is-small is-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No crew members have been added yet.</p>
+{% endif %}
+
+{% endblock %}

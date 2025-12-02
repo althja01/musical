@@ -1,0 +1,92 @@
+{% extends "base.jinja" %}
+
+{% block content %}
+
+<h1 class="title">Manage Songs for {{ show.title }}</h1>
+
+<!-- Add Song Form -->
+<form method="POST" action="{{ url_for('edit.song_add', show_id=show.id) }}">
+
+  <!-- Song Title -->
+  <div class="field">
+    <label class="label">Song Title</label>
+    <div class="control">
+      <input class="input" type="text" name="title" required>
+    </div>
+  </div>
+
+  <!-- Act Number -->
+  <div class="field">
+    <label class="label">Act Number</label>
+    <div class="control">
+      <input class="input" type="number" name="act_number" min="1" value="1">
+    </div>
+  </div>
+
+  <!-- Assign Roles (optional) -->
+  <div class="field">
+    <label class="label">Roles Featured in This Song</label>
+    <div class="control">
+      <div class="select is-multiple">
+        <select name="role_ids" multiple size="6">
+          {% for r in roles %}
+          <option value="{{ r.id }}">{{ r.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <p class="help">Hold CTRL (or CMD on Mac) to select multiple roles.</p>
+  </div>
+
+  <!-- Submit button -->
+  <div class="field mt-4">
+    <div class="control">
+      <button class="button is-primary" type="submit">Add Song</button>
+    </div>
+  </div>
+
+</form>
+
+<hr>
+
+<!-- Existing Songs -->
+<h2 class="title is-4 mt-5">Existing Songs</h2>
+
+{% if show.songs %}
+<table class="table is-fullwidth is-striped">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Act</th>
+      <th>Roles</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in show.songs | sort(attribute='act_number') %}
+    <tr>
+      <td>{{ s.title }}</td>
+      <td>{{ s.act_number }}</td>
+      <td>
+        {% if s.performers %}
+          {% for r in s.performers %}
+            {{ r.name }}{% if not loop.last %}, {% endif %}
+          {% endfor %}
+        {% else %}
+          None
+        {% endif %}
+      </td>
+      <td>
+        <form method="POST" action="{{ url_for('edit.song_delete', song_id=s.id) }}">
+          <button class="button is-small is-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No songs have been added yet.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "view_base.jinja" %}
+{% block content %}
+<h1 class="title">All Shows</h1>
+
+<div class="columns is-multiline">
+  {% for show in shows %}
+  <div class="column is-one-third">
+    <div class="card">
+      {% if show.cover_img %}
+      <div class="card-image">
+        <figure class="image is-4by3">
+          <img src="{{ url_for('static', filename=show.cover_img) }}" alt="{{ show.title }} cover">
+        </figure>
+      </div>
+      {% endif %}
+      <div class="card-content">
+        <p class="title is-4 mb-3">{{ show.title }}</p>
+        <p class="subtitle is-6 mt-3">{{ show.subtitle or '' }}</p>
+        <p class="content">
+          <strong>Location:</strong> {{ show.location }}<br>
+          <strong>Price:</strong> ${{ "%.2f"|format(show.price or 0) }}
+        </p>
+        <div class="buttons">
+          <a class="button is-link" href="{{ url_for('view.show_detail', slug=show.slug) }}">View Playbill</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="column">
+    <p>No shows yet.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

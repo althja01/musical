@@ -1,0 +1,60 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<h1 class="title">Add Creative Team Member to {{ show.title }}</h1>
+
+<!-- Add Team Member Form -->
+<form method="POST">
+  <div class="field">
+    <label class="label">Name</label>
+    <div class="control">
+      <input class="input" type="text" name="name" required>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label">Role</label>
+    <div class="control">
+      <input class="input" type="text" name="role" placeholder="Director, Choreographer, Set Designer">
+    </div>
+  </div>
+
+  <div class="field mt-3">
+    <div class="control">
+      <button class="button is-primary" type="submit">Add Team Member</button>
+    </div>
+  </div>
+</form>
+
+<hr>
+
+<!-- Existing Team Members -->
+<h2 class="title is-4">Existing Team Members</h2>
+{% if team_members %}
+<table class="table is-fullwidth">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in team_members %}
+    <tr>
+      <td>{{ t.name }}</td>
+      <td>{{ t.role or '-' }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('edit.team_delete', member_id=t.id) }}" style="display:inline;">
+          <button class="button is-small is-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No creative team members have been added yet.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Show Portal</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<section class="hero is-fullheight is-light">
+    <div class="hero-body">
+        <div class="container has-text-centered">
+
+            <h1 class="title is-1 mb-6">Welcome to the Show Portal</h1>
+            <h2 class="subtitle is-4 mb-6">Choose your role to continue</h2>
+
+            <div class="columns is-centered">
+
+                <!-- Viewer -->
+                <div class="column is-4">
+                    <a href="{{ url_for('view.show_list') }}">
+                        <div class="card choice-card p-5">
+                            <p class="title is-3">Viewer</p>
+                            <p class="subtitle is-6">See current playbills and shows</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Director -->
+                <div class="column is-4">
+                    <a href="{{ url_for('edit.edit_home') }}">
+                        <div class="card choice-card p-5">
+                            <p class="title is-3">Director</p>
+                            <p class="subtitle is-6">Manage shows, cast, and team</p>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

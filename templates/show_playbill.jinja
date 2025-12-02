@@ -1,0 +1,196 @@
+{% extends "view_base.jinja" %}
+{% block content %}
+
+<div class="box p-5">
+
+  <!-- ==== PLAYBILL TOP SECTION / COVER STYLE ==== -->
+  <div class="columns">
+    <div class="column is-one-quarter has-text-centered">
+
+      {% if show.cover_img %}
+        <figure class="image is-4by5 mb-4">
+          <img src="{{ url_for('static', filename=show.cover_img) }}" alt="{{ show.title }} cover">
+        </figure>
+        {% else %}
+        <div class="box has-background-warning has-text-black py-5">
+          <p class="title is-3 has-text-weight-bold mb-0">PLAYBILL</p>
+        </div>
+      {% endif %}
+
+      <div class="mt-4">
+        <h1 class="title is-3">{{ show.title }}</h1>
+        {% if show.subtitle %}
+        <p class="is-size-6 has-text-grey-dark">{{ show.subtitle }}</p>
+        {% endif %}
+
+        <p class="mt-2"><strong>Location:</strong> {{ show.location }}</p>
+        <p><strong>Admission:</strong> ${{ "%.2f"|format(show.price or 0) }}</p>
+      </div>
+
+      <hr>
+
+      <h3 class="title is-5 has-text-weight-semibold">Performance Dates</h3>
+      <ul class="ml-4">
+        {% for d in show.dates|sort(attribute='date') %}
+        <li>{{ d.date.strftime("%A, %B %d, %Y") }}</li>
+        {% endfor %}
+      </ul>
+
+    </div>
+
+    <!-- ==== MAIN PLAYBILL CONTENT ==== -->
+    <div class="column pl-6">
+
+      <!-- ===== TITLE PAGE STYLE CREDITS ===== -->
+      <section class="mb-6">
+        <p class="has-text-centered mb-1 is-size-6">PRESENTING</p>
+        <h1 class="title is-2 has-text-centered">{{ show.title }}</h1>
+        {% if show.subtitle %}
+        <p class="has-text-centered is-size-6">{{ show.subtitle }}</p>
+        {% endif %}
+      </section>
+
+      <hr>
+
+      <!-- ===== CAST ===== -->
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">CAST</h3>
+
+        <ul class="ml-4">
+          {% for r in show.roles | selectattr("is_group", "equalto", False) | sort(attribute='id') %}
+          <li class="mb-1">
+            <strong>{{ r.name }}</strong><br>
+            <span class="is-size-6">
+              {%- for a in r.assignments %}
+                {{ a.student.name }}{% if not loop.last %}, {% endif %}
+              {%- else %}
+                <em>unassigned</em>
+              {% endfor %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <!-- GROUP / ENSEMBLE -->
+        {% if show.roles | selectattr("is_group", "equalto", True) %}
+        <h4 class="title is-5 mt-4 mb-2">Ensemble / Groups</h4>
+        <ul class="ml-4">
+          {% for r in show.roles | selectattr("is_group", "equalto", True) | sort(attribute='id') %}
+          <li class="mb-1">
+            <strong>{{ r.name }}</strong><br>
+            <span class="is-size-6">
+              {%- for a in r.assignments %}
+                {{ a.student.name }}{% if not loop.last %}, {% endif %}
+              {%- else %}
+                <em>unassigned</em>
+              {% endfor %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </section>
+
+      <hr>
+
+      <!-- ===== CREATIVE TEAM ===== -->
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">CREATIVE TEAM</h3>
+        <ul class="ml-4">
+          {% for role, names in team_by_role.items() %}
+          <li class="mb-2">
+            <strong>{{ role }}</strong>
+            <ul class="ml-4">
+              {% for name in names %}
+              <li>{{ name }}</li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% else %}
+          <li><em>None listed</em></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <!-- ===== CREW ===== -->
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">CREW</h3>
+        <ul class="ml-4">
+          {% if crew_by_position %}
+            {% for pos, names in crew_by_position.items() %}
+              <li class="mb-2">
+                <strong>{{ pos }}</strong>
+                <ul>
+                  {% for name in names %}
+                    <li>{{ name }}</li>
+                  {% endfor %}
+                </ul>
+              </li>
+            {% endfor %}
+          {% else %}
+            <li><em>None listed</em></li>
+          {% endif %}
+        </ul>
+      </section>
+
+      <hr>
+
+      <!-- ===== SONGS ===== -->
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">MUSICAL NUMBERS</h3>
+
+        {% for act in show.songs | groupby('act_number') %}
+        <div class="box mb-4">
+          <h4 class="title is-5 mb-3">ACT {{ act.grouper }}</h4>
+          <ul class="ml-4">
+            {% for song in act.list %}
+            <li class="mb-1">
+              <strong>{{ song.title }}</strong><br>
+              <span class="is-size-7 has-text-grey">
+                {% for p in song.performers %}
+                  {{ p.name }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </section>
+
+      <hr>
+
+      <!-- ===== THANKS / ACKNOWLEDGEMENTS ===== -->
+      {% if show.thanks %}
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">THANKS / ACKNOWLEDGEMENTS</h3>
+        <div class="content is-size-6">
+          {{ show.thanks | replace('\n', '<br>') | safe }}
+        </div>
+      </section>
+      {% endif %}
+
+      <hr>
+
+      <!-- ===== NOTES ===== -->
+      {% if show.notes %}
+      <section class="mb-6">
+        <h3 class="title is-4 has-text-weight-semibold">DIRECTOR'S NOTE</h3>
+        <div class="content is-size-6">
+          {{ show.notes }}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- ===== COPYRIGHT ===== -->
+      {% if show.copyright %}
+      <p class="is-size-7 has-text-grey has-text-centered mt-6">
+        {{ show.copyright }}
+      </p>
+      {% endif %}
+
+    </div> <!-- END COLUMN -->
+  </div> <!-- END COLUMNS -->
+</div>
+
+{% endblock %}

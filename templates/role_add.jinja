@@ -1,0 +1,58 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<h1 class="title">Add Role to {{ show.title or show_id }}</h1>
+
+<form method="POST">
+  <div class="field">
+    <label class="label">Role Name</label>
+    <div class="control">
+      <input class="input" name="name" required>
+    </div>
+    {% if existing_role_name %}
+      <p class="help is-danger mt-1">
+        Role "{{ existing_role_name }}" already exists for this show.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="field">
+    <label class="checkbox">
+      <input type="checkbox" name="is_group"> Group role (multiple students)
+    </label>
+  </div>
+
+  <div class="field mt-4">
+    <div class="control">
+      <button class="button is-primary" type="submit">Add Role</button>
+    </div>
+  </div>
+</form>
+
+{% if show.roles %}
+<hr class="my-5">
+<h2 class="title is-4">Existing Roles</h2>
+
+<div class="box">
+  <ul>
+    {% for role in show.roles | sort(attribute='name') %}
+    <li class="mb-2">
+      <strong>{{ role.name }}</strong>
+      {% if role.is_group %}(Group){% endif %}
+
+      <form method="POST"
+            action="{{ url_for('edit.role_delete', role_id=role.id) }}"
+            style="display:inline;">
+        <button class="button is-small is-danger is-light ml-2">
+          Delete
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+  <p class="has-text-grey">No roles have been added yet.</p>
+{% endif %}
+
+{% endblock %}

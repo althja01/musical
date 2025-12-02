@@ -1,0 +1,198 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<section class="section">
+  <div class="container">
+
+    <h1 class="title is-3 has-text-centered mb-3">Director Tools</h1>
+    <p class="subtitle is-5 has-text-centered mt-3">Create or manage your production.</p>
+
+    <!-- Add Show (always visible) -->
+    <div class="columns is-centered mb-6">
+      <div class="column is-half">
+        <a href="{{ url_for('edit.show_add') }}" class="has-text-dark">
+          <div class="card has-background-primary-light">
+            <header class="card-header">
+              <p class="card-header-title is-centered has-text-primary">
+                Add New Show
+              </p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Create a new show, set dates, location, cover art, and ticket price.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Show Selector -->
+    {% if shows %}
+    <div class="field mb-6">
+      <label class="label">Select Show</label>
+      <div class="control">
+        <div class="select is-fullwidth">
+          <select id="show-select">
+            <option value="" disabled selected>Choose a show</option>
+            {% for show in shows %}
+            <option value="{{ show.id }}">{{ show.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Cards -->
+    <div class="columns is-multiline mt-4">
+
+      <!-- Add Roles -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="add-role-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Add Roles</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Add character roles or ensemble groups to a show.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Assign Roles -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="assign-role-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Assign Roles</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Assign students to roles for casting.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Add Song -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="add-song-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Add Song</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Add a musical number and assign performers for a show.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Add Crew -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="add-crew-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Add Crew Member</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Add backstage crew to a show.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Add Creative Team -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="add-team-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Add Creative Team Member</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Add director, choreographer, or designers.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Edit Show Info (FIXED POSITION) -->
+      <div class="column is-one-third">
+        <a href="#" class="card-link has-text-dark" id="edit-show-link">
+          <div class="card">
+            <header class="card-header">
+              <p class="card-header-title is-centered">Edit Show Info</p>
+            </header>
+            <div class="card-content">
+              <div class="content has-text-centered">
+                Edit the title, subtitle, location, price, cover art, and performance dates for the selected show.
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+{% if shows %}
+<div class="section">
+  <div class="container">
+    <form method="POST" action="{{ url_for('edit.show_delete') }}">
+      <input type="hidden" name="show_id" id="delete-show-id">
+      <button class="button is-danger is-fullwidth" id="delete-show-container" style="display:none;">
+        Delete Selected Show
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if shows %}
+<script>
+  const select = document.getElementById("show-select");
+  const deleteContainer = document.getElementById("delete-show-container");
+  const deleteInput = document.getElementById("delete-show-id");
+
+  const links = {
+    "add-role-link": "/edit/role/add/",
+    "assign-role-link": "/edit/role/assign?show_id=",
+    "add-song-link": "/edit/song/add/",
+    "add-crew-link": "/edit/crew/add/",
+    "add-team-link": "/edit/team/add/"
+  };
+
+  select.addEventListener("change", function() {
+    const showId = this.value;
+
+    // Update action cards
+    for (const id in links) {
+      const link = document.getElementById(id);
+      link.href = links[id] + showId;
+    }
+
+    // Update Edit Show Info link
+    const editShowLink = document.getElementById("edit-show-link");
+    editShowLink.href = "/edit/show/info/" + showId;
+
+    // Enable delete button
+    deleteContainer.style.display = "block";
+    deleteInput.value = showId;
+  });
+</script>
+{% endif %}
+
+{% endblock %}

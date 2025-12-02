@@ -1,0 +1,104 @@
+{% extends "base.jinja" %}
+{% block content %}
+
+<h1 class="title">Assign Student to Role</h1>
+
+<!-- Show Selector -->
+<div class="field">
+  <label class="label">Filter by Show</label>
+  <div class="control">
+    <div class="select">
+      <select id="show-select" onchange="location = '?show_id=' + this.value;">
+        <option value="">All Shows</option>
+        {% for s in shows %}
+        <option value="{{ s.id }}" {% if selected_show_id == s.id %}selected{% endif %}>{{ s.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<form method="POST">
+  <input type="hidden" name="show_id" value="{{ selected_show_id or '' }}">
+
+  <div class="field">
+    <label class="label">Role</label>
+    <div class="control">
+      <div class="select">
+        <select name="role_id" required>
+          {% for r in roles %}
+          <option value="{{ r.id }}">{{ r.name }} ({{ r.show.title }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="label">Student</label>
+    <div class="control">
+      <div class="select">
+        <select name="student_id" required>
+          {% for st in students %}
+          <option value="{{ st.id }}">{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="checkbox">
+      <input type="checkbox" name="is_group_member"> Is group member?
+    </label>
+  </div>
+
+  <div class="field">
+    <label class="label">Order (optional)</label>
+    <div class="control"><input class="input" name="order_index" type="number"></div>
+  </div>
+
+  <div class="field">
+    <div class="control">
+      <button class="button is-primary" type="submit">Assign</button>
+    </div>
+  </div>
+</form>
+
+<hr>
+
+<h2 class="title is-4">Assigned Roles</h2>
+{% if assignments %}
+<table class="table is-fullwidth">
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Role</th>
+      <th>Show</th>
+      <th>Order</th>
+      <th>Group?</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in assignments %}
+    <tr>
+      <td>{{ a.student.name }}</td>
+      <td>{{ a.role.name }}</td>
+      <td>{{ a.role.show.title }}</td>
+      <td>{{ a.order_index or '-' }}</td>
+      <td>{{ 'Yes' if a.is_group_member else 'No' }}</td>
+      <td>
+        <form method="POST" action="{{ url_for('edit.role_unassign', assignment_id=a.id) }}" style="display:inline;">
+          <button class="button is-small is-danger" type="submit">Unassign</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No roles have been assigned yet.</p>
+{% endif %}
+
+{% endblock %}

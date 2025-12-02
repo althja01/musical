@@ -1,0 +1,7 @@
+DEBUG = true
+
+[database]
+URI = "sqlite:///playbill.db"
+
+[playbill]
+title = "High School Musical"
